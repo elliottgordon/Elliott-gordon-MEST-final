@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Elliott Gordon Final Project | ASTR 12600</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        button, input, select, output {
+            font-family: inherit;
+        }
+
+        .twin-intro h3 {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.6;
+            margin: 1.25rem 0 0.5rem;
+        }
+
+        .twin-intro .reunion-symbols {
+            display: grid;
+            grid-template-columns: 3.75rem minmax(0, 1fr);
+            column-gap: 1rem;
+            row-gap: 0.75rem;
+            align-items: baseline;
+            margin: 0 0 1.25rem;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .twin-intro .reunion-symbols dt,
+        .twin-intro .reunion-symbols dd {
+            margin: 0;
+            padding: 0;
+            font-size: 1em;
+            line-height: inherit;
+            text-align: left;
+        }
+
+        .twin-intro .reunion-symbols dt {
+            font-weight: 400;
+        }
+
+        mjx-container {
+            font-size: 100% !important;
+        }
+
+        mjx-container[display="true"] {
+            margin: 1.5em 0 !important;
+            text-align: center !important;
+        }
+
+        #worked-equation {
+            font-size: 1rem;
+            margin: 1.5em auto;
+        }
+
+        @media (max-width: 480px) {
+            .twin-intro .reunion-symbols {
+                grid-template-columns: 2.75rem minmax(0, 1fr);
+                column-gap: 0.75rem;
+            }
+        }
+    </style>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+
+    <script src="simulation.js?v=proper-time-notation" defer></script>
+    <script src="spacetime.js?v=live-graph" defer></script>
+</head>
+
+<body>
+    <main>
+        <nav aria-label="Project pages">
+            <a href="twin-paradox.html" aria-current="page">Twin Paradox</a>
+            <a href="black-hole.html">Redshift</a>
+        </nav>
+        <header>
+            <h1>The Twin Paradox</h1>
+            <p>One twin stays on Earth while the other flies away and returns. On either constant-speed leg, each twin can treat themselves as at rest and the other twin as moving. In either twin’s frame, the moving twin covers more distance in the same amount of frame time, so less time passes on the moving twin’s clock. Each twin’s own clock ticks normally from their point of view.</p>
+            <p>The paradox arises since if each twin applies that reasoning to the whole trip, both would predict that the other will be younger at reunion. Those predictions conflict when the twins meet and compare clocks. </p>
+        </header>
+
+        <section aria-labelledby="settings-title">
+            <h2 id="settings-title">Trip Settings</h2>
+            <div class="destination-setting">
+                <label for="destination">Turnaround destination</label>
+                <select id="destination">
+                    <option value="custom" selected>Custom trip</option>
+                    <option value="miller">Miller’s planet (Interstellar)</option>
+                </select>
+            </div>
+            <div class="settings">
+                <div>
+                    <label for="speed">Spaceship speed: <output id="speed-value" for="speed">0.80 c</output></label>
+                    <input id="speed" type="range" min="0" max="0.99" step="0.01" value="0.8">
+                    <p class="help">0 to 0.99 c, where c is the speed of light.</p>
+                </div>
+                <div id="custom-duration" hidden>
+                    <label for="duration">Round-trip duration: <output id="duration-value" for="duration">10
+                            yr</output></label>
+                    <input id="duration" type="range" min="1" max="40" step="1" value="10">
+                    <p class="help">1 to 40 years, measured on Earth.</p>
+                </div>
+                <div id="fixed-duration">
+                    <label id="miller-duration-label" for="miller-duration">Earth-frame round-trip duration</label>
+                    <output id="miller-duration" for="speed destination" aria-labelledby="miller-duration-label"
+                        aria-live="polite">25 billion years</output>
+                    <p class="help">Note: Miller's planet is 10 billion light-years away.
+                </div>
+            </div>
+            <p>The ship travels at a constant speed on each leg and reverses direction instantly halfway through the trip. The model ignores gravity and treats Earth as an inertial frame.</p>
+            <div class="controls">
+                <button id="play" type="button">Play</button>
+                <button id="restart" type="button">Restart</button>
+            </div>
+        </section>
+
+        <section aria-labelledby="trip-title">
+            <h2 id="trip-title">The Trip and the Two Clocks</h2>
+            <p>Compare the clocks at turnaround, then again at reunion.</p>
+            <div class="flight-header">
+                <p id="phase" role="status">Ready</p>
+                <p class="help">Ship’s distance from Earth: <strong id="ship-distance">0.00 billion ly</strong></p>
+            </div>
+            <figure class="flight-view" id="flight-view">
+                <svg id="route" viewBox="0 0 600 70" role="img" aria-label="Spaceship at Earth">
+                    <line x1="30" y1="35" x2="570" y2="35" class="route-line" />
+                    <circle cx="30" cy="35" r="12" class="earth-marker" />
+                    <circle id="turn-marker" cx="570" cy="35" r="6" class="turn-marker" />
+                    <path id="ship" d="M-10 -7 L12 0 L-10 7 Z" transform="translate(30 35)" class="ship-marker" />
+                </svg>
+                <div class="route-labels">
+                    <span>Earth</span>
+                    <span><strong id="destination-name">Miller’s planet</strong><span id="distance">Turnaround · 10
+                            billion light-years away</span></span>
+                </div>
+            </figure>
+            <div class="clocks">
+                <p>Earth twin’s elapsed time: <strong id="earth-clock">0.00</strong> <span class="clock-unit">yr</span></p>
+                <p>Traveling twin’s elapsed time: <strong id="ship-clock">0.00</strong> <span class="clock-unit">yr</span></p>
+            </div>
+
+        </section>
+
+        <section aria-labelledby="chart-title">
+            <div class="elapsed-chart-header">
+                <h2 id="chart-title">Elapsed Time</h2>
+                <ul class="elapsed-legend" aria-label="Graph traces">
+                    <li><span class="earth-key" aria-hidden="true"></span> Earth twin</li>
+                    <li><span class="ship-key" aria-hidden="true"></span> Traveling twin</li>
+                    <li><span class="difference-key" aria-hidden="true"></span> Age difference</li>
+                </ul>
+            </div>
+            <div class="elapsed-chart">
+                <p id="clock-axis-title" class="elapsed-axis-title">Time (billion years)</p>
+                <svg id="chart" role="img" aria-labelledby="clock-axis-title earth-axis-title"
+                    aria-describedby="plot-note">
+                    <path id="chart-grid" class="grid" />
+                    <path id="chart-axes" class="axis" />
+                    <g id="chart-turnaround">
+                        <line class="midpoint" />
+                        <text text-anchor="middle">Turnaround</text>
+                    </g>
+                    <g id="x-ticks" text-anchor="middle"></g>
+                    <g id="y-ticks" text-anchor="end"></g>
+                    <path id="difference-line" class="difference-line" />
+                    <path id="earth-line" class="earth-line" />
+                    <path id="ship-line" class="ship-line" />
+                    <circle id="difference-chart-point" r="3.5" />
+                    <circle id="earth-chart-point" r="4.5" />
+                    <circle id="ship-chart-point" r="3" />
+                </svg>
+                <p id="earth-axis-title" class="elapsed-axis-title">Earth-frame time (billion years)</p>
+                <div class="age-difference">
+                    <div>
+                        <strong id="difference-title">Age difference</strong>
+                        <span id="difference-definition">Earth twin time − traveling twin time</span>
+                    </div>
+                    <output id="difference-equation" aria-labelledby="difference-title"
+                        aria-describedby="difference-definition" aria-live="off">0.00 − 0.00 = 0.00 billion years</output>
+                </div>
+            </div>
+            <p>The dotted green line shows how much more time has passed on Earth than on the ship.</p>
+            <p id="plot-note" class="help">The age difference grows at a steady rate on both legs because the ship’s
+                speed has the same magnitude.</p>
+        </section>
+
+        <section aria-labelledby="spacetime-title">
+            <h2 id="spacetime-title">Why the Twins Age Differently</h2>
+            <p>Follow the dots from departure to reunion. The vertical axis is Earth-frame time, and the horizontal axis is distance from Earth. Notice the bend in the ship’s world line at turnaround.</p>
+            <svg id="spacetime" viewBox="0 0 380 350" role="img"
+                aria-label="Live spacetime diagram of both twins" style="max-width: 480px; margin: 12px auto"></svg>
+            <ul class="elapsed-legend" aria-label="Diagram legend">
+                <li><span aria-hidden="true"></span> Earth twin</li>
+                <li><span class="ship-key" aria-hidden="true"></span> Traveling twin</li>
+            </ul>
+            <p>The dots share a height because the diagram compares the twins at the same Earth-frame time. The horizontal gap between them is the ship’s distance from Earth.</p>
+        </section>
+
+        <section aria-labelledby="result-title">
+            <h2 id="result-title">Calculate the Age Difference</h2>
+            <p id="result" role="status"></p>
+            <div class="reunion-equations">
+                <p class="trip-caption" id="worked-caption">With your trip settings</p>
+
+                <math id="worked-equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                    <semantics>
+                        <mrow>
+                            <mi mathvariant="normal">Δ</mi>
+                            <msub><mi>t</mi><mn>0</mn></msub>
+                            <mo>=</mo>
+                            <mo stretchy="false" form="prefix">(</mo>
+                            <mn id="worked-years">25</mn>
+                            <mspace width="0.167em"></mspace>
+                            <mtext class="worked-unit">billion years</mtext>
+                            <mo stretchy="false" form="postfix">)</mo>
+                            <msqrt>
+                                <mrow>
+                                    <mn>1</mn>
+                                    <mo>−</mo>
+                                    <msup>
+                                        <mn id="worked-speed">0.80</mn>
+                                        <mn>2</mn>
+                                    </msup>
+                                </mrow>
+                            </msqrt>
+                            <mo id="worked-equality">=</mo>
+                            <mn id="worked-result">15</mn>
+                            <mspace width="0.167em"></mspace>
+                            <mtext class="worked-unit">billion years</mtext>
+                        </mrow>
+                        <annotation id="worked-tex" encoding="application/x-tex">\Delta t_0 = (25\,\text{billion
+                            years})\sqrt{1-0.80^2} = 15\,\text{billion years}</annotation>
+                    </semantics>
+                </math>
+            </div>
+
+            <div class="twin-intro">
+                <p>Apply the time-dilation equation to each constant-speed leg, then add the two proper times.</p>
+
+                \[
+                \ \Delta t = \gamma \Delta t_0 = \frac{\Delta t_0}{\sqrt{1-\left(\frac{v}{c}\right)^2}}
+                \]
+
+                <h3>Variables</h3>
+                <dl class="reunion-symbols">
+                    <dt>\(\Delta t_0\)</dt>
+                    <dd>
+                        Proper time interval. The time interval between two events measured by an
+                        observer for whom both events occur at the same location. On each constant-speed leg, this is the time elapsed on the traveling twin’s clock.
+                    </dd>
+
+                    <dt>\(\Delta t\)</dt>
+                    <dd>
+                        Elapsed time in the Earth frame. For either leg, this is the time between the start and end of that leg as measured in Earth’s frame.
+                    </dd>
+
+                    <dt>\(v\)</dt>
+                    <dd>
+                        The speed of the clock relative to the reference frame. In our example,
+                        this is the speed of the clock on a spaceship relative to a stationary Earth.
+                    </dd>
+
+                    <dt>\(c\)</dt>
+                    <dd>
+                        Speed of light in a vacuum: approximately \(3 \times 10^8 \frac{m}{s}\).
+                    </dd>
+                </dl>
+
+                <h3>Key Terms</h3>
+                <dl class="reunion-symbols">
+                    <dt><math><mi>β</mi></math></dt>
+                    <dd>
+                        Speed as a fraction of light speed.
+                        <math><mi>β</mi><mo>=</mo><mfrac><mi>v</mi><mi>c</mi></mfrac></math>.
+                    </dd>
+
+                    <dt><math><mi>γ</mi></math></dt>
+                    <dd>
+                        Lorentz factor.
+                        <math>
+                            <mi>γ</mi><mo>=</mo>
+                            <mfrac>
+                                <mn>1</mn>
+                                <msqrt>
+                                    <mn>1</mn><mo>−</mo>
+                                    <msup>
+                                        <mrow><mo>(</mo><mi>v</mi><mo>/</mo><mi>c</mi><mo>)</mo></mrow>
+                                        <mn>2</mn>
+                                    </msup>
+                                </msqrt>
+                            </mfrac>
+                            <mo>=</mo>
+                            <mfrac>
+                                <mn>1</mn>
+                                <msqrt><mn>1</mn><mo>−</mo><msup><mi>β</mi><mn>2</mn></msup></msqrt>
+                            </mfrac>
+                        </math>
+                        equals 1 at rest and increases with speed.
+                    </dd>
+
+                </dl>
+            </div>
+
+        </section>
+
+        <section aria-labelledby="final-thoughts-title">
+            <h2 id="final-thoughts-title">Final Thoughts</h2>
+            <p>The spacetime diagram shows the same departure and reunion for both twins. 
+                Earth’s world line is straight and vertical because the Earth twin stays 
+                at the same position over time. The ship’s line slopes away 
+                from Earth on the outbound leg and back toward it on the return leg. In 
+                Earth’s frame, the ship covers distance during each leg, so its clock 
+                accumulates less proper time over the same interval.</p>
+            <p>Disclaimer: This 
+                simulation account for no acceleration and deceleration of the rocket>
+        </section>
+
+    </main>
+</body>
+
+</html>

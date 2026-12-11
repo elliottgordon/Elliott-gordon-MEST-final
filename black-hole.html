@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redshift</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="approach.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+  <script src="approach.js?v=detector-15" defer></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Project pages">
+      <a href="twin-paradox.html">Twin Paradox</a>
+      <a href="black-hole.html" aria-current="page">Redshift</a>
+    </nav>
+    <header>
+      <h1>Redshift</h1>
+      <p>A simulation of gravitational redshift, formerly known as Einstein shift.</p>
+    </header>
+
+    <section aria-labelledby="approach-title" class="approach">
+      <p>The rocket emits violet light at a wavelength of 420 nm, corresponding to a frequency of about \(7.14 \times 10^{14}\) Hz.</p>
+      <div class="instrument">
+        <div class="scene-key"><span><i class="rim-key"></i> Event horizon</span><span><i class="signal-key"></i> Outgoing pulse</span></div>
+        <svg id="approach-scene" viewBox="0 0 640 184" role="img" aria-label="Rocket falling toward a black hole" aria-describedby="scene-description">
+          <desc id="scene-description">The horizon is on the left and the detector at 15 Schwarzschild radii is on the right. Select Next arrival to inspect each signal.</desc>
+          <path d="M72 95H596" class="route-line"/>
+          <circle cx="44" cy="95" r="44" class="horizon-marker"/>
+          <path d="M88 144v-9 M228.57 144v-9 M404.29 144v-9 M580 144v-9" stroke="#999"/>
+          <g class="scale" text-anchor="middle"><text x="88" y="162">1 rₛ</text><text x="228.57" y="162">5 rₛ</text><text x="404.29" y="162">10 rₛ</text><text x="580" y="162">15 rₛ</text></g>
+          <g id="falling-ship">
+            <path d="M0 0 L30 -7 L30 7 Z" class="ship-marker"/>
+            <text x="12" y="-22" text-anchor="middle" class="scene-label">Rocket</text>
+          </g>
+          <g id="signal-train"></g>
+          <g transform="translate(580 95)">
+            <circle id="detector-flash" r="16" fill="none" stroke-width="3"/>
+            <path d="M-8 -10Q6 0 -8 10M-6 0H3V13H11" fill="none" stroke="#444" stroke-width="2.4"/>
+            <text x="0" y="-22" text-anchor="middle" class="scene-label">Detector</text>
+          </g>
+        </svg>
+      </div>
+      <p>Detected wavelength: <strong id="fall-wave">—</strong></p>
+      <div class="controls playback">
+        <button id="flight-play" type="button">Play</button>
+        <button id="next-arrival" type="button">Next Laser</button>
+        <button id="flight-reset" type="button">Reset</button>
+      </div>
+      <input id="flight-time" type="range" aria-label="Simulation time" min="0" max="1000" value="0" step="1">
+    </section>
+
+    <section aria-labelledby="redshift-title">
+      <div class="elapsed-chart-header">
+        <h2 id="redshift-title">Redshift as the Radius Decreases</h2>
+        <ul class="elapsed-legend" aria-label="Graph traces">
+          <li><span class="difference-key" aria-hidden="true"></span> Detected pulses</li>
+        </ul>
+      </div>
+      <div class="elapsed-chart">
+        <p id="redshift-y-title" class="elapsed-axis-title">Redshift <var>z</var> (unitless)</p>
+        <svg id="redshift-chart" role="img" aria-labelledby="redshift-y-title redshift-x-title"
+          aria-describedby="redshift-plot-note">
+          <g id="redshift-axes"></g>
+          <path id="redshift-line" class="difference-line"></path>
+          <g id="redshift-points" fill="#7bdcb5"></g>
+        </svg>
+        <p id="redshift-x-title" class="elapsed-axis-title">Emission radius (Schwarzschild radii)</p>
+      </div>
+      <p id="redshift-plot-note" class="help">Read from left to right as the rocket falls inward. Each point appears when a pulse reaches the detector and marks the radius where it was emitted.</p>
+    </section>
+    <section aria-labelledby="redshift-science-title">
+      <h2 id="redshift-science-title">The Science Explained!</h2>
+
+      <p>In Einstein's General Theory of Relativity, like any object, a massive object like black hole curves spacetime. A clock held stationary deeper in its gravitational field ticks more slowly than a clock held far away. This concept is known as time dilation. If an object, like a rocket, gets deeper in the gravitational field and sends pulses at regular intervals, a detector would measure longer intervals between arrivals. </p>
+
+
+      <h3>Gravitational Time Dilation</h3>
+      <p>For a clock held stationary outside a nonrotating black hole, general relativity relates the clock’s elapsed time to the elapsed time on a clock very far away.</p>
+      \[
+        T(r)=\Delta t\sqrt{1-\frac{r_s}{r}}.
+      \]
+      <dl class="reunion-symbols">
+        <dt>\(T(r)\)</dt>
+        <dd>The proper time measured by the stationary clock at radius \(r\). This is the local interval \(\Delta t_0\).</dd>
+        <dt>\(\Delta t\)</dt>
+        <dd>The corresponding interval measured by a stationary clock very far from the black hole.</dd>
+        <dt>\(r\)</dt>
+        <dd>The clock’s distance from the center of the black hole, expressed as a Schwarzschild radial coordinate.</dd>
+        <dt>\(r_s\)</dt>
+        <dd>The Schwarzschild radius, which marks the event horizon.</dd>
+      </dl>
+      <p>As \(r\) approaches \(r_s\) from outside, the square-root factor gets smaller. For the same amount of time on the distant clock, less time passes on the clock closer to the black hole.</p>
+
+
+      <h3>Measuring Redshift</h3>
+      <p id="redshift-note">Redshift \(z\) compares the detected wavelength with the wavelength measured by the source when it emitted the light.</p>
+      \[
+        z = \frac{\lambda_{\mathrm{detected}}-\lambda_{\mathrm{emitted}}}{\lambda_{\mathrm{emitted}}}.
+      \]
+      <p>For example, if the rocket emits light at 420 nm and the detector measures 630 nm, then \(z=0.5\). The detected wavelength is 50% longer.</p>
+
+      <h3>How do they connect?</h3>
+
+      Gravitational Time Dilation & Redshift can be described with frequency, wavelength, and the speed of light c as \[
+  \lambda \nu = c
+\]
+<p>
+    Frequency \(\nu\) is the number of wave crests that pass per second.
+    The period \(T\) is the time between two crests, so \(\nu=1/T\).
+    Substituting into \(\lambda\nu=c\) gives \(\lambda=cT\).
+    So if the detector measures twice as much time between crests,
+    it measures twice the wavelength.
+</p>
+
+<p>
+    To see how gravity changes that time, imagine the rocket held at
+    \(r_{\mathrm{emission}}\) and the detector held at \(r_{\mathrm{detector}}\).
+    Each crest takes the same time to make the trip on the reference clock
+    far away, so the same \(\Delta t\) appears in the time dilation equation
+    at both radii. Dividing the two local periods cancels \(\Delta t\).
+</p>
+
+\[
+\frac{T_{\mathrm{detected}}}{T_{\mathrm{emitted}}}
+=
+\frac{\Delta t\sqrt{1-r_s/r_{\mathrm{detector}}}}
+     {\Delta t\sqrt{1-r_s/r_{\mathrm{emission}}}}
+=
+\sqrt{\frac{1-r_s/r_{\mathrm{detector}}}
+           {1-r_s/r_{\mathrm{emission}}}}.
+\]
+
+<p>
+    In the redshift equation, dividing the numerator by
+    \(\lambda_{\mathrm{emitted}}\) gives the wavelength ratio minus 1.
+    Since \(\lambda=cT\) at both locations, \(c\) cancels in that ratio.
+    We can then use the period ratio from above.
+</p>
+
+\[
+z_{\mathrm{grav}}
+=
+\frac{\lambda_{\mathrm{detected}}-\lambda_{\mathrm{emitted}}}
+     {\lambda_{\mathrm{emitted}}}
+=
+\frac{cT_{\mathrm{detected}}}{cT_{\mathrm{emitted}}}-1
+=
+\sqrt{\frac{1-r_s/r_{\mathrm{detector}}}
+           {1-r_s/r_{\mathrm{emission}}}}-1.
+\]
+
+<p>
+    Therefore, we can conclude that as the rocket emits closer to the event horizon, the denominator
+    inside the square root gets smaller. The detector measures more time
+    between crests, a longer wavelength, and a larger redshift.
+    In the simulation, we can see this exact result.
+</p>
+
+    </section>
+
+  </main>
+</body>
+</html>

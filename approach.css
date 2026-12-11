@@ -1,0 +1,62 @@
+.instrument {
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: #ddd;
+  font-size: .875rem;
+}
+
+.scene-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rim-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #000;
+  border: 1px solid #bbb;
+}
+
+.signal-key {
+  width: 3px;
+  height: 12px;
+  background: #cfb8ff;
+}
+
+.horizon-marker { fill: #000; stroke: #bbb; }
+.scene-label { font-size: 15px; fill: #fff; }
+.scale { font-size: 13px; fill: #ccc; }
+#manual-signals path, #signal-train path { stroke: #cfb8ff; }
+
+.flight-data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+  padding-top: 7px;
+  border-top: 1px solid #444;
+  font-size: .875rem;
+}
+
+.flight-data span, .flight-data strong { display: block; }
+.playback { margin: 12px 0; }
+.time-readout { color: #ccc; font-variant-numeric: tabular-nums; }
+.flight-notes { margin-top: 14px; }
+.flight-notes summary { color: #a6d7ff; cursor: pointer; }
+#black-hole-diagram { min-width: 0; }
+
+@media (max-width: 600px) {
+  .scene-label { font-size: 22px; }
+  .scale { font-size: 19px; }
+}
+
+
+.instrument path[stroke="#444"] { stroke: #ddd; }
+#laser-flash { fill: #80c8ff; }
